@@ -14,6 +14,7 @@ const PY = 2.3;
 
 export interface LedState { auth: boolean; led: string }
 export interface SceneApi {
+  setActive(active: boolean): void;
   warmEntrance(): void;
   overheadDie(): DOMRect;
   finishEntrance(): void;
@@ -551,7 +552,7 @@ export function createScene(host: HTMLElement, labelLayer: HTMLElement, reduce: 
     }
   }
   let last = performance.now(), hbT = 0;
-  function frame(now: number) { requestAnimationFrame(frame); if (host.classList.contains('nogl') || entranceActive || document.hidden || host.closest('[hidden]') || !host.clientWidth || !host.clientHeight) { last = now; return; } const dt = Math.min(now - last, 80); last = now;
+  function frame(now: number) { frameId = requestAnimationFrame(frame); if (entranceActive || document.hidden || host.closest('[hidden]') || !host.clientWidth || !host.clientHeight) { last = now; return; } const dt = Math.min(now - last, 80); last = now;
     if (tw.on) { tw.t = Math.min(1, tw.t + dt / 1000); const e = 1 - Math.pow(1 - tw.t, 4); cam.position.lerpVectors(tw.p0, tw.p1, e); ctl.target.lerpVectors(tw.g0, tw.g1, e); dirty = camMoved = true; if (tw.t >= 1) { tw.on = false; ctl.enabled = true; } }
     if (!reduce) { hbT += dt; if (hbT >= 335) { hbT = 0; ledOn[3] = !ledOn[3]; paintLeds(); } }
     animating = false; glow.forEach((o) => { if (Math.abs(o.t - o.g) > 0.004) { o.g += (o.t - o.g) * Math.min(1, dt * 0.008); o.ms.forEach((m) => { m.emissiveIntensity = o.g * 0.5; }); animating = true; } });
@@ -561,7 +562,15 @@ export function createScene(host: HTMLElement, labelLayer: HTMLElement, reduce: 
     if (camMoved) cam.updateMatrixWorld(); // project labels using the current pose before rendering
     if (camMoved) { camMoved = false; layoutLabels(); }
     if (dirty || animating) { positionTag(); dirty = false; renderer.render(scene, cam); } }
-  requestAnimationFrame(frame);
+  let frameId: number | null = requestAnimationFrame(frame);
+  function setActive(active: boolean) {
+    if (!active && frameId !== null) {
+      cancelAnimationFrame(frameId); frameId = null;
+    } else if (active && frameId === null) {
+      fit(); last = performance.now(); dirty = camMoved = true;
+      frameId = requestAnimationFrame(frame);
+    }
+  }
   void btnCaps;
 
   let preparedWidth=0, preparedHeight=0;
@@ -587,7 +596,7 @@ export function createScene(host: HTMLElement, labelLayer: HTMLElement, reduce: 
       (opposite.x - corner.x) * width / 2, (corner.y - opposite.y) * height / 2);
   }
 
-  return { ok: true, overheadDie, warmEntrance: prepareOverhead, finishEntrance() { entranceActive=false; camMoved=dirty=true; }, select, setView, stepCamera, showEvent, screenOf, pickAt, setLeds, focusTile,
+  return { ok: true, setActive, overheadDie, warmEntrance: prepareOverhead, finishEntrance() { entranceActive=false; camMoved=dirty=true; }, select, setView, stepCamera, showEvent, screenOf, pickAt, setLeds, focusTile,
     setFocus(ids) { focus = ids; applyGlow(); },
     setLabels(on) { labelsOn = on; camMoved = true; },
     setLogical(on) { deco.visible = !on; dirty = true; },

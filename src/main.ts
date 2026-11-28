@@ -39,7 +39,7 @@ main.innerHTML = `
     </div>
   </header>
   <div class="grid">
-    <div class="stagewrap"><button class="mesh-switch" type="button" id="mesh-switch" aria-pressed="false">2D network</button>
+    <div class="stagewrap"><button class="mesh-switch" type="button" id="mesh-switch" aria-controls="stage" aria-pressed="false">2D network</button>
         <div class="cambar" role="group" aria-label="Camera">
           <button type="button" data-preset="top">Top</button>
           <button type="button" data-preset="angled">Angled</button>
@@ -56,8 +56,10 @@ main.innerHTML = `
           </div></details>
         </div>
       <div class="stage" id="stage" tabindex="0" role="region" aria-label="3D view of the chip. Arrow keys rotate, plus and minus zoom, Home resets. Choose Inspect components below to browse all blocks.">
-        <div class="labels" id="labels" aria-hidden="true"></div>
-        <div class="tip" id="tip" hidden></div>
+        <div class="chip-viewport" id="chip-viewport">
+          <div class="labels" id="labels" aria-hidden="true"></div>
+          <div class="tip" id="tip" hidden></div>
+        </div>
         <div class="fallback" id="fallback" hidden></div>
       </div>
         <div class="cap" id="cap">
@@ -131,24 +133,52 @@ main.innerHTML = `
 
 // ---------------------------------------------------------------- 3D scene (optional: everything also works without it)
 let api: SceneApi | null = null;
-try { const a = createScene($('#stage'), $('#labels'), reduce); if (a.ok) api = a; } catch (e) { console.warn('3D view unavailable', e); }
-
 const stage = $('#stage'), fallback = $('#fallback'), meshSwitch = $('#mesh-switch');
+const viewport = $('#chip-viewport');
+let attempted3D = false;
+function openChip(): SceneApi | null {
+  attempted3D = true;
+  try {
+    const chip = createScene(viewport, $('#labels'), reduce);
+    if (chip.ok) {
+      chip.onPick(id => select(id));
+      chip.onHover(showTip);
+      return chip;
+    }
+  } catch (e) { console.warn('3D view unavailable', e); }
+  return null;
+}
+if (new URLSearchParams(location.search).get('view') !== '2d') api = openChip();
 const stageLabel = stage.getAttribute('aria-label')!;
 const mesh = mountMesh(fallback, id => select(id));
 let useMesh = !api;
 function setMeshMode(on: boolean) {
+  if (!on && !attempted3D) {
+    viewport.hidden = false;
+    api = openChip();
+    api?.setView($<HTMLSelectElement>('#view').value, true);
+    api?.select(st.sel);
+  }
   useMesh = on || !api;
+  viewport.hidden = useMesh;
   stage.classList.toggle('nogl', useMesh);
+  api?.setActive(!useMesh);
   fallback.hidden = !useMesh;
   stage.setAttribute('aria-label', useMesh ? 'Interactive 2D network. Choose a tile or component to inspect.' : stageLabel);
-  meshSwitch.hidden = !api;
+  meshSwitch.hidden = attempted3D && !api;
   meshSwitch.setAttribute('aria-pressed', String(useMesh));
-  meshSwitch.textContent = useMesh ? 'Return to 3D chip' : '2D network';
+  meshSwitch.textContent = useMesh ? 'Show 3D chip' : '2D network';
 }
-meshSwitch.addEventListener('click', () => {setMeshMode(!useMesh); updateFrame();});
+meshSwitch.addEventListener('click', () => {
+  setMeshMode(!useMesh); paint();
+  if (useMesh) {
+    const heading = fallback.querySelector('h2')!;
+    heading.focus({preventScroll:true});
+    fallback.querySelector('.mesh-map')!.scrollIntoView({block:'nearest', behavior:'instant'});
+  }
+});
 stage.addEventListener('webglcontextlost', () => {
-  api = null; setMeshMode(true); updateFrame();
+  api?.setActive(false); api = null; setMeshMode(true); updateFrame();
 }, true);
 setMeshMode(useMesh);
 function showFrame(e: Ev, progress: number) {
@@ -422,6 +452,8 @@ function paint() {
     ${e.outcome === 'accepted' ? '' : `<strong>Outcome: ${e.outcome}.</strong> The stop sign marks where it ends.`}</p>`;
   document.querySelectorAll('#scn button').forEach((b, i) => b.setAttribute('aria-pressed', String(i === st.sc)));
   $('#bplay').textContent = st.playing ? 'Pause' : st.complete ? 'Replay' : reduce ? 'Step' : (st.sequence === 'short' ? st.storyTime : elapsed) > 0 ? 'Resume' : 'Play';
+  const replayLabels: Record<string,string> = {Play:'Play packet', Pause:'Pause replay', Resume:'Resume replay', Replay:'Replay from start', Step:'Next packet step'};
+  $('#mesh-play').textContent = replayLabels[$('#bplay').textContent!];
   $('#bdemo').textContent = st.sequence === 'short' && st.playing ? 'Pause demo' : 'Watch the demo';
   $('#bfull').textContent = st.sequence === 'full' && st.playing ? 'Pause walkthrough' : 'Full walkthrough';
 
@@ -628,10 +660,10 @@ document.querySelector('.cambar')!.addEventListener('click', (e) => { const b = 
   if (b.id === 'blogical') { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', String(on)); api?.setLogical(on);
     $('#repr').textContent = on ? 'Logical view: blocks, links and routes follow the RTL; the layout is a diagram, not a physical floorplan.' : 'Conceptual drawing: block sizes follow measured LUT counts; positions are illustrative, not a place-and-route floorplan.'; }
   if (b.id === 'blabels') { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', String(on)); api?.setLabels(on); } });
-api?.onPick((id) => select(id, false, false));
+$('#mesh-play').addEventListener('click', () => $('#bplay').click());
 $('#stage').addEventListener('keydown', (e) => { if (useMesh || e.target !== e.currentTarget) return; const k: Record<string, string> = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', '+': 'in', '=': 'in', '-': 'out' };
   if (k[e.key]) { api?.stepCamera(k[e.key]); e.preventDefault(); } else if (e.key === 'Home') { cameraView('top'); e.preventDefault(); } });
-api?.onHover((id, x, y) => { const t = $('#tip'); if (!id) { t.hidden = true; return; } const c = byId.get(id); t.textContent = c ? (c.tileId !== null ? `Tile ${c.tileId} · ${c.name}` : c.name) : id; t.hidden = false; t.style.transform = `translate(${x + 14}px,${Math.max(4, y - 30)}px)`; });
+function showTip(id: string | null, x: number, y: number) { const t = $('#tip'); if (!id) { t.hidden = true; return; } const c = byId.get(id); t.textContent = c ? (c.tileId !== null ? `Tile ${c.tileId} · ${c.name}` : c.name) : id; t.hidden = false; t.style.transform = `translate(${x + 14}px,${Math.max(4, y - 30)}px)`; }
 
 // ---------------------------------------------------------------- pages
 const table = (head: string[], rows: string[][]) => `<div class="tw"><table><thead><tr>${head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
@@ -780,7 +812,7 @@ const displayRoom = mountRoom(() => {
   return api?.overheadDie();
 }, () => {
   api?.finishEntrance();
-  $('#stage').focus({ preventScroll: true });
+  if (!useMesh || document.activeElement === document.body) $('#stage').focus({ preventScroll: true });
 });
 let writing = false, disposeHow: (() => void) | null = null;
 let returnHash = '';

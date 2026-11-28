@@ -394,9 +394,10 @@ pre { overflow-x: auto; background: var(--raised); padding: 12px; border-radius:
   .stagewrap > .cap { min-height: 125px; }
 }
 
-.fallback-route { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; list-style: none; }
-.fallback-route li { padding: 4px 8px; border: 1px solid var(--line); border-radius: 4px; }
-.fallback-route [aria-current="step"] { border-color: var(--blue); color: var(--blue); }
+.route-heading { font-size:14px; margin:12px 0 6px; }
+.fallback-route { display:flex; flex-wrap:wrap; gap:6px 10px; padding:0; margin:0 0 12px; list-style:decimal inside; }
+.fallback-route li::marker { font:500 12px var(--mono); color:var(--sand-dim); }
+.fallback-route [aria-current="step"] button { border-color:var(--blue); color:var(--blue); }
 
 .side .tilebar { margin: 10px 0 16px; }
 .view-options { border: 0; margin: 0; padding: 0; }
@@ -455,14 +456,18 @@ pre { overflow-x: auto; background: var(--raised); padding: 12px; border-radius:
 .lab.on[data-sel] { pointer-events: auto; cursor: pointer; }
 
 .mesh-switch { align-self: flex-end; }
-.stage.nogl > canvas,.stage.nogl > .labels,.stage.nogl > .packet-tag,.stage.nogl > .tip { display:none; }
-.mesh-title { margin: 0 0 8px; font-size: 18px; }
-.mesh-map { width: min(100%,640px); position: relative; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); grid-template-rows: repeat(2,96px); align-items: center; justify-items: center; margin: 0 auto; }
+.chip-viewport { position:absolute; inset:0; }
+.stagewrap:has(.nogl) > .repr { display:none; }
+body:has(#stage.nogl) .chip-handoff { visibility:hidden; }
+.mesh-heading { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; }
+.mesh-title { margin: 0; font-size: 18px; }
+.mesh-map { --wire-offset:34px; width: min(100%,640px); position: relative; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); grid-template-rows: repeat(2,96px); align-items: center; justify-items: center; margin: 0 auto; }
 .mesh-map svg { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; stroke:#65839a; stroke-width:1.4; }
+.mesh-map svg { transform:translateY(var(--wire-offset)); }
 .mesh-map button { z-index:1; width:80%; min-height:58px; line-height:1.2; padding:4px; font-size:13px; }
 .mesh-map b { display:block; }
 .mesh-map .carrying { border-color:#89baff; background:#243955; }
-.mesh-packet { position:absolute; z-index:2; pointer-events:none; background:#97c6ff; border:2px solid #193148; width:13px; height:13px; transform:translate(-50%,28px); }
+.mesh-packet { position:absolute; z-index:2; pointer-events:none; background:#97c6ff; border:2px solid #193148; width:13px; height:13px; margin-top:var(--wire-offset); transform:translate(-50%,-50%); }
 .mesh-packet[data-kind="vc1"] { border-radius:50%; }
 .mesh-location { text-align:center; }
 .fallback-route button { min-height:32px; padding:2px 6px; font-size:13px; }

@@ -48,6 +48,10 @@ Revision 10 (15 November 2026) is an FPGA implementation after place and route. 
 
 Choose the chip to enter, then Watch the demo. Choose Full walkthrough for the readback and revocation events. Selecting a block opens its specifications and brings its resource figures into view. Use 2D network to inspect tiles and follow the ordered route without a GPU.
 
+For a 2D-first rehearsal, open the site with `?view=2d#explore`. This skips WebGL initialization until you select **Show 3D chip**. The diagram has its own replay control. Switching views keeps the current packet and playback state.
+
+After building the standalone HTML, run `node scripts/check-mesh.mjs` to test the 2D switch through the cleanroom, offline playback and touch selection. Set `PQ_CHROME_CHANNEL=chrome` to use installed Google Chrome.
+
 ## Layout
 
 | Path | What |
