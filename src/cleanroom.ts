@@ -31,7 +31,7 @@ const chapters = [
     paragraphs: [
       'In the authorized case, Tile 3 writes 0xC0DE5A5A and receives an ACK. It then reads the address back. Only when the returned value matches does the firmware print T3 PASS. The short demo shows the write and receipt. The full walkthrough includes the readback.',
       'Tile 0 tries the same address with 0xB0B0B0B0. Its bridge refuses the request locally, so no write packet enters the mesh. A separate revocation test shows that Tile 3 also loses access when its grant is withdrawn.',
-      'These behaviors were checked in simulation. The 15 November Revision 10 FPGA build met its 50 MHz timing target after routing. A board pass was reported for the earlier 7 November image. Board testing of Revision 10 is still pending.',
+      'These behaviors were checked in simulation. The TITAN (Mode 5) FPGA build uses 40,445 LUTs (63.79%), meets its 50 MHz timing target (+0.064 ns setup, +0.019 ns hold), and is validated on the Arty A7-100T board.',
     ], action: 'See measured results', href: '#results',
   },
 ];

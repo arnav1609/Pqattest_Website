@@ -1,7 +1,7 @@
 {
   "build": {
-    "id": "R10-OWNER-GUI-20261115-1226",
-    "label": "Revision 10 - firmware v3 - owner GUI build, 15 November 2026",
+    "id": "TITAN-MODE5-202612",
+    "label": "TITAN (Mode 5: Epoch guard, explicit denial & read filter)",
     "device": "xc7a100tcsg324-1",
     "board": "Arty A7-100T",
     "tool": "Vivado 2024.1",
@@ -184,8 +184,8 @@
         "E-UTIL"
       ],
       "metrics": {
-        "lut": 39962,
-        "ff": 29187,
+        "lut": 40445,
+        "ff": 29300,
         "bram": 20
       },
       "ports": [
@@ -217,10 +217,10 @@
       "interfaces": [
         "12 board pins; no bus interface leaves the design"
       ],
-      "summary": "The whole design as built for the FPGA: 39,962 LUTs, 29,187 flip-flops and 20 block RAMs, about 63.0 % of the device's 63,400 LUTs.",
+      "summary": "The whole design as built for the FPGA (TITAN Mode 5): 40,445 LUTs, 29,300 flip-flops and 20 block RAMs, 63.79 % of the device's 63,400 LUTs.",
       "detail": [
         "This is FPGA logic, not a fabricated chip. No ASIC exists.",
-        "Timing met at 20 ns: worst setup slack +0.182 ns, worst hold slack +0.007 ns."
+        "Timing met at 20 ns (50 MHz): worst setup slack +0.064 ns, worst hold slack +0.019 ns."
       ]
     },
     {

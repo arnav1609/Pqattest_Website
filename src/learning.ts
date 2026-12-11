@@ -249,7 +249,7 @@ export const GLOSSARY: GlossaryEntry[] = [
     category: 'Hardware',
     def: 'A miniature configurable logic building block on an FPGA that can compute any Boolean logic operation.',
     analogy: 'Like a tiny electronic truth table or mathematical calculator module.',
-    inThisChip: 'The design utilizes 39,962 LUTs (about 63.0% of the FPGA’s 63,400 total capacity).'
+    inThisChip: 'The TITAN (Mode 5) design utilizes 40,445 LUTs (63.79% of the FPGA’s 63,400 total capacity).'
   },
   {
     term: 'Flip-Flop (FF)',
@@ -257,7 +257,7 @@ export const GLOSSARY: GlossaryEntry[] = [
     category: 'Hardware',
     def: 'A 1-bit electronic memory storage circuit that captures and holds a digital state on every tick of the system clock.',
     analogy: 'Like a tiny light switch that remembers whether it was set to ON or OFF.',
-    inThisChip: 'The design utilizes 29,187 flip-flops for internal pipeline registers and state machines.'
+    inThisChip: 'The TITAN (Mode 5) design utilizes 29,300 flip-flops for internal pipeline registers and state machines.'
   },
   {
     term: 'Block RAM (BRAM)',

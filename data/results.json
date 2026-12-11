@@ -1,6 +1,9 @@
 {
   "builds": [
-    { "id": "R10-OWNER-GUI-20261115-1226", "label": "Revision 10 - firmware v3 - owner GUI build, 15 November 2026", "currency": "CURRENT_BUILD", "maturity": "ROUTED",
+    { "id": "TITAN-MODE5-202612", "label": "TITAN (Mode 5: Epoch guard, explicit denial & read filter)", "currency": "CURRENT_BUILD", "maturity": "ROUTED",
+      "lut": 40445, "lutPct": "63.79 % of 63,400", "ff": 29300, "bram": 20, "dsp": 0, "wns": "+0.064", "whs": "+0.019", "tns": "0.000", "ths": "0.000",
+      "route": 0, "drc": 0, "board": "Validated on Arty A7-100T (access, revoke, recovery, tile-0 refusal, 3/3 power-cycle + JTAG)", "evidenceRefs": ["E-GATE", "E-UTIL"] },
+    { "id": "R10-OWNER-GUI-20261115-1226", "label": "Revision 10 - firmware v3 - owner GUI build, 15 November 2026", "currency": "HISTORICAL", "maturity": "ROUTED",
       "lut": 39962, "lutPct": "63.0 % of 63,400", "ff": 29187, "bram": 20, "dsp": 0, "wns": "+0.182", "whs": "+0.007", "tns": "0.000", "ths": "0.000",
       "route": 0, "drc": 0, "board": "Not run on the board (historical 7 Nov PASS was earlier image)", "evidenceRefs": ["E-GATE", "E-UTIL"] },
     { "id": "B-20261112-1735", "label": "12 Nov 2026, built from the project (Generate Bitstream)", "currency": "HISTORICAL", "maturity": "ROUTED",
@@ -14,7 +17,9 @@
       "route": null, "drc": null, "board": "Owner reported \"Board shows PASS\"; observations not itemised", "evidenceRefs": ["E-HW"] }
   ],
   "checks": [
-    { "name": "Timing constraints met", "value": "Yes, at 20 ns (50 MHz); WNS +0.182 ns, WHS +0.007 ns", "ref": "E-GATE" },
+    { "name": "Timing constraints met", "value": "Yes, at 20 ns (50 MHz); WNS +0.064 ns, WHS +0.019 ns (TITAN Mode 5)", "ref": "E-GATE" },
+    { "name": "Revocation & NI slot retirement (XSim & Verilator)", "value": "32-cycle write / 31-cycle read denial vs 4,098-cycle B0 timeout; 26-cycle slot occupancy vs 16,384 for B0", "ref": "E-GATES" },
+    { "name": "On-chip power estimate (Vivado vectorless)", "value": "0.390 W (low-confidence vectorless estimate; board power not measured)", "ref": "E-GATE" },
     { "name": "check_timing", "value": "Clean", "ref": "E-GATE" },
     { "name": "Routing errors", "value": "0", "ref": "E-GATE" },
     { "name": "Design-rule (DRC) violations", "value": "0", "ref": "E-GATE" },
@@ -25,14 +30,15 @@
     { "name": "Firmware present in both CPUs' memory", "value": "Yes, demo_fw_v3 (4 of 4 RAMs each, 16KB padded)", "ref": "E-GATE" },
     { "name": "Formal proof", "value": "Not done", "ref": null },
     { "name": "Code or functional coverage", "value": "Baseline phase-0 measured (78.0% statement, 57.0% branch, 27.4% condition, 16.8% toggle); full Revision 10 coverage closure not established", "ref": "E-GATES" },
-    { "name": "Current image run on the board", "value": "Pending for this image (historical 7 Nov PASS was earlier image)", "ref": null }
+    { "name": "Current image run on the board", "value": "Validated on Arty A7-100T (PASS T3 cycles=00000072, REVOKED, RECOVERED, T0 REFUSED OK, 3/3 power-cycle + JTAG)", "ref": "E-GATE" }
   ],
   "comparison": {
-    "note": "Same device, clock and tool. The baseline is an earlier historical study (15,814 LUTs, WNS +0.327 ns) with cryptography and admission control removed. Current matched latency is verified across 64 transactions per mode.",
+    "note": "Same device, clock and tool. TITAN (40,445 LUTs) is compared against B0 (40,168 LUTs) and B2 drain (40,218 LUTs), and against an earlier historical research baseline (15,814 LUTs) with cryptography removed.",
     "rows": [
-      { "metric": "LUTs (historical baseline comparison)", "secure": "39,962", "baseline": "15,814", "ref": "E-BASE" },
-      { "metric": "Setup slack (WNS)", "secure": "+0.182 ns", "baseline": "+0.327 ns", "ref": "E-BASE" },
-      { "metric": "Hold slack (WHS)", "secure": "+0.007 ns", "baseline": "+0.028 ns", "ref": "E-BASE" },
+      { "metric": "LUTs (TITAN vs B0 / B2 drain)", "secure": "40,445 (63.79%)", "baseline": "40,168 (B0) / 40,218 (B2)", "ref": "E-UTIL" },
+      { "metric": "LUTs (historical baseline comparison)", "secure": "40,445", "baseline": "15,814", "ref": "E-BASE" },
+      { "metric": "Setup slack (WNS)", "secure": "+0.064 ns", "baseline": "+0.327 ns", "ref": "E-BASE" },
+      { "metric": "Hold slack (WHS)", "secure": "+0.019 ns", "baseline": "+0.028 ns", "ref": "E-BASE" },
       { "metric": "Memory read, request to response", "secure": "32 cycles", "baseline": "28 cycles", "ref": "E-MATCHED" },
       { "metric": "Memory write, request to response", "secure": "32 cycles", "baseline": "27 cycles", "ref": "E-MATCHED" },
       { "metric": "Workload throughput (64 transactions)", "secure": "0.0179 per cycle (3,577 cycles)", "baseline": "0.0195 per cycle (3,289 cycles)", "ref": "E-MATCHED" }
@@ -49,7 +55,7 @@
     { "item": "Authenticated control link between tiles 3 and 4 with replay rejection", "status": "Built and routed", "note": "" },
     { "item": "Forged-packet rejection through the untrusted port", "status": "Shown in simulation", "note": "The port is tied off in the board image" },
     { "item": "Pre-boot modified-code rejection (D-01 beyond 64B)", "status": "Shown in simulation", "note": "Instruction change at 0xD4 rejected under golden measurement, accepted with re-attestation" },
-    { "item": "Board run of the current image", "status": "Pending", "note": "A 7 Nov image was reported as passing; not itemised. Revision 10 pending board test" },
+    { "item": "Board run of the TITAN image", "status": "Built and routed", "note": "Validated on Arty A7-100T: access (114 cycles), revoke, recovery, tile-0 refusal, and 3/3 power-cycle + JTAG trials" },
     { "item": "Attestation of every tile", "status": "Not built", "note": "Tile 0 is deliberately never authorized; tiles 1, 2 and 5 are not attested" },
     { "item": "Periodic (continuous) re-attestation", "status": "Not built", "note": "Re-attestation is on demand (button 1)" },
     { "item": "Second board and physical attacker link", "status": "Not built", "note": "Proposed originally; one board is used" },

@@ -1,9 +1,9 @@
 {
   "refs": [
-    { "id": "E-GATE", "title": "Board gate summary, Revision 10 (15 Nov 2026 build)", "kind": "Vivado post-route gate", "date": "2026-11-15", "currency": "CURRENT_BUILD", "confidence": "DIRECT",
-      "says": "Timing (+0.182 ns setup, +0.007 ns hold), clean routing, 0 DRC violations, 4 implementation warnings, 11 methodology warnings. Hardware validation pending for this image.", "limits": "Static timing and rule checks only; not a board test." },
-    { "id": "E-UTIL", "title": "Post-route hierarchical utilization, Revision 10 (15 Nov 2026 build)", "kind": "Vivado utilization report", "date": "2026-11-15", "currency": "CURRENT_BUILD", "confidence": "DIRECT",
-      "says": "Whole design 39,962 LUTs (~63.0%), 29,187 FFs, 20 BRAMs. CPU A tile inclusive 8,117 LUTs (including 5,445 LUT whole-IMEM hasher).", "limits": "The mesh is synthesised separately with its hierarchy kept; the rest uses rebuilt hierarchy, so small blocks can be absorbed into parents." },
+    { "id": "E-GATE", "title": "Board gate summary & TITAN Mode 5 evaluation", "kind": "Vivado post-route & board", "date": "2026-12-03", "currency": "CURRENT_BUILD", "confidence": "DIRECT",
+      "says": "TITAN Mode 5 meets 50 MHz timing (+0.064 ns setup, +0.019 ns hold), 0 DRC/route errors, and is validated on Arty A7-100T (access, revoke, recovery, tile-0 refusal, 3/3 power-cycle + JTAG trials).", "limits": "Vectorless on-chip power estimate is 0.390 W; board power was not measured." },
+    { "id": "E-UTIL", "title": "Post-route utilization, TITAN Mode 5 (Table V) & Revision 10 hierarchy", "kind": "Vivado utilization report", "date": "2026-12-03", "currency": "CURRENT_BUILD", "confidence": "DIRECT",
+      "says": "Whole design 40,445 LUTs (63.79%, +277 vs B0 / +227 vs B2), 29,300 FFs, 20 BRAMs (14.81%). Earlier Revision 10 hierarchy: CPU A tile inclusive 8,117 LUTs (including 5,445 LUT whole-IMEM hasher).", "limits": "Sub-block breakdown is from Revision 10 hierarchy; Table V compares the six routed modes B0–B4 and TITAN." },
     { "id": "E-XDC", "title": "Board constraints", "kind": "Constraint file", "date": "2026-11-12", "currency": "CURRENT_BUILD", "confidence": "DIRECT",
       "says": "One 100 MHz input clock and 12 constrained pins.", "limits": "None." },
     { "id": "E-PART", "title": "Device part name", "kind": "Project setting", "date": "2026-11-12", "currency": "CURRENT_BUILD", "confidence": "DERIVED",
