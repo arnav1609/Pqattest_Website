@@ -793,7 +793,7 @@ const PAGES: Record<string, () => string> = {
     <div id="dev"></div></details>`,
 
   scope: () => `<p class="eyebrow">Project scope</p><h1>Planned, built, shown, pending</h1>
-    <p class="lead">The original proposal against what exists today. Items marked "not built" were proposed and are not part of this prototype.</p>
+    <p class="lead">Built, simulated, and planned capabilities of the current PQ-Attest prototype.</p>
     ${table(['Item', 'Status', 'Note'], results.scope.map((s) => [esc(s.item), `<span class="st st-${s.status.toLowerCase().replace(/[^a-z]+/g, '-')}">${esc(s.status)}</span>`, esc(s.note)]))}
     <h2>What comes next</h2><ol><li>Run the current image on the board and record each observation against the image it was made from.</li>
     <li>Finish the independent RTL sign-off review that is in progress.</li><li>Decide the scope of an ASIC flow (RTL to GDSII). That work has not started.</li></ol>

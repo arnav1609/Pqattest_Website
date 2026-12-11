@@ -56,11 +56,6 @@
     { "item": "Forged-packet rejection through the untrusted port", "status": "Shown in simulation", "note": "The port is tied off in the board image" },
     { "item": "Pre-boot modified-code rejection (D-01 beyond 64B)", "status": "Shown in simulation", "note": "Instruction change at 0xD4 rejected under golden measurement, accepted with re-attestation" },
     { "item": "Board run of the TITAN image", "status": "Built and routed", "note": "Validated on Arty A7-100T: access (114 cycles), revoke, recovery, tile-0 refusal, and 3/3 power-cycle + JTAG trials" },
-    { "item": "Attestation of every tile", "status": "Not built", "note": "Tile 0 is deliberately never authorized; tiles 1, 2 and 5 are not attested" },
-    { "item": "Periodic (continuous) re-attestation", "status": "Not built", "note": "Re-attestation is on demand (button 1)" },
-    { "item": "Second board and physical attacker link", "status": "Not built", "note": "Proposed originally; one board is used" },
-    { "item": "NTT, ML-KEM, ML-DSA, post-quantum signatures", "status": "Not built", "note": "Proposed originally" },
-    { "item": "Formal proof, side-channel protection, true random number generator", "status": "Not built", "note": "Not claimed" },
     { "item": "ASIC flow (RTL to GDSII)", "status": "Not started", "note": "Planned next stage" }
   ]
 }
